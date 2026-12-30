@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schalter-Labels: Beschriftung für Gira Tastsensor 3 (3+2) selbst drucken</title>
+<meta name="description" content="Kostenlos Beschriftungen für Gira Tastsensor 3 und 3 Plus (2fach, 3fach, 5fach 3+2) gestalten und viele Labels auf einem A4-Blatt als PDF drucken. Mit Symbolen und Text, direkt im Browser.">
+<style>
+:root{--bg:#eceeed;--panel:#fff;--ink:#1d2422;--mute:#66706d;--line:#d3d8d6;--acc:#0b6e5b;--soft:#dcefe9;--bad:#b3341f}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 -apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:0 0 10px}
+#info{color:var(--mute);margin-right:auto}
+button,input{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.main{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:20px;padding:20px;align-items:start}
+#labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;align-items:start}
+.card,aside section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card .top,.card .bot{display:flex;gap:8px;align-items:center}
+.card .top input{flex:1;min-width:0;border:0;border-bottom:1px solid transparent;font-weight:600;background:none;padding:2px 0}
+.card .top input:hover,.card .top input:focus{border-color:var(--line)}
+.card svg{display:block;width:100%;margin:10px 0;background:#fff;border:1px solid #9aa3a0}
+.card .bot{flex-wrap:wrap}.card .bot button{padding:4px 9px}
+.count{display:flex;align-items:center;gap:4px;flex:1 0 100%}
+.count input{width:48px;text-align:center;border:1px solid var(--line);border-radius:6px;padding:4px}
+.warn{color:var(--bad);font-size:13px;margin:6px 0 0}
+.slot{fill:transparent;cursor:pointer;stroke:#b9c3c0;stroke-width:.12;stroke-dasharray:.7 .7}
+.slot:hover{fill:#0b6e5b14}.slot.sel{fill:#0b6e5b22;stroke:var(--acc);stroke-width:.3;stroke-dasharray:none}
+.slot:focus{outline:none;stroke:var(--acc);stroke-width:.3}
+svg .ink{pointer-events:none}
+aside{position:sticky;top:76px;display:grid;gap:16px;max-height:calc(100vh - 92px);overflow:auto}
+.add{display:flex;gap:8px;margin-top:16px}
+#cats{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+#cats button{font-size:13px;padding:3px 8px}#cats button.on{background:var(--soft);border-color:var(--acc)}
+#syms{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;max-height:300px;overflow:auto}
+#syms button{padding:6px;height:46px;display:grid;place-items:center}
+#syms svg{width:30px;height:30px;stroke:var(--panel)}#syms .on svg{stroke:var(--soft)}#syms button.on{background:var(--soft);border-color:var(--acc)}
+.row{display:grid;grid-template-columns:128px 1fr 58px;gap:8px;align-items:center;margin-top:9px;font-size:14px}
+.row output{text-align:right;color:var(--mute)}.row input{width:100%;min-width:0;accent-color:var(--acc)}
+#suche{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 9px;margin-bottom:10px}footer{padding:0 20px 24px;color:var(--mute);font-size:13px}
+#txt{border:1px solid var(--line);border-radius:6px;padding:5px 8px;grid-column:2/4}
+.check{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}.check input{accent-color:var(--acc)}
+.hint{color:var(--mute);font-size:13px;margin:10px 0 0}
+#sheets svg{width:100%;background:#fff;border:1px solid var(--line);margin-bottom:8px;display:block}
+@media(max-width:900px){main{grid-template-columns:1fr}aside{position:static;max-height:none}}
+</style></head><body>
+<header><h1>Schalter-Labels</h1><span id="info" role="status"></span>
+<button id="save">Sichern</button><button id="load">Laden</button><input type="file" id="file" accept=".json" hidden>
+<button class="main" id="pdf">PDF erzeugen</button></header>
+<main><div><div id="labels"></div>
+<div class="add"><button data-add="2">+ 2er-Feld (38 × 36 mm)</button><button data-add="3">+ 3er-Feld (38 × 54 mm)</button></div></div>
+<aside>
+<section><h2 id="slotname">Symbol wählen</h2><input type="search" id="suche" placeholder="Suchen, z. B. Licht oder mdi:sofa" aria-label="Symbol suchen"><div id="cats"></div><div id="syms"></div><p class="hint" id="treffer"></p>
+<label class="row"><span>oder Text</span><input id="txt" maxlength="24"></label>
+<label class="row"><span>Größe nur hier</span><input type="range" id="own" min="50" max="300" step="5"><output id="ownO"></output></label>
+<div class="add"><button id="clear">Feld leeren</button><button id="ownReset">Größe wie alle</button></div></section>
+<section><h2>Für alle Labels</h2><div id="sets"></div>
+<p class="hint">Beim Drucken „Tatsächliche Größe“ bzw. 100 % wählen; die Linie unten auf dem Blatt muss genau 50 mm lang sein.</p></section>
+<section><h2>Blattvorschau</h2><div id="sheets"></div></section>
+</aside></main>
+<footer>Beschriftung selbst drucken für Gira Tastsensor 3 und Tastsensor 3 Plus (KNX), Wippenset 2fach, 3fach und 5fach (3+2). Kein offizielles Gira-Produkt. Symbole: Material Design Icons, Apache 2.0. Alles bleibt in deinem Browser.</footer>
+<script src="pdf-lib.min.js"></script>
+<script src="symbole.js"></script>
+<script>
+/*CORE-START*/
+const W=38, HOEHE={2:36,3:54}, MITTE=[9.2,27.9,46.2], PT=25.4/72, SEITE=[210,297];
+const START={set:{scale:150,strich:70,mitte:true,margin:3,dy:0,cut:0},labels:[
+ {name:'Schlafzimmer',count:1,rows:2,slots:[null,null,{c:'bed-outline'},{c:'power-plug-outline'},null,{c:'lightbulb-on-outline'}]},
+ {name:'Terrasse',count:1,rows:2,slots:[null,null,{c:'umbrella-beach-outline'},{c:'power-plug-outline'},null,{c:'lightbulb-on-outline'}]},
+ {name:'Wohnzimmer',count:1,rows:3,slots:[{t:'Rollladen'},null,{c:'window-shutter'},{t:'Musik'},null,{c:'music'},{t:'Licht'},null,{c:'lightbulb-on-outline'}]}]};
+// Strichstärke: weiße Kontur über dem Symbol macht jeden Strich gleichmäßig dünner (MDI-Strich = 2 Einheiten)
+const duenner=set=>Math.max(0,2*(1-set.strich/100));
+const groesse=(l,set)=>[W-set.cut,HOEHE[l.rows]-set.cut];
+// Liefert alle Elemente eines Labels in mm, Ursprung oben links. breite(text,pt) -> mm
+function platziere(l,set,breite){
+  const out=[], c=set.cut/2;
+  l.slots.forEach((s,i)=>{
+    if(!s) return;
+    const col=i%3, row=i/3|0, cy=MITTE[row]+set.dy-c, scale=(s.s||set.scale)/100;
+    let w,h,it;
+    if(s.c){const g=DATA.glyphs[s.c]; if(!g) return; const k=12*PT*scale/24; w=g[2]*k;h=g[3]*k; it={d:g[4],k,ox:g[0]*k,oy:g[1]*k,f:duenner(set)};}
+    else {const pt=8*scale; w=breite(s.t,pt); h=pt*PT*.72; it={t:s.t,pt};}
+    const x=col==0?set.margin-c:col==2?W-set.margin-w-c:(W-w)/2-c;
+    // "mittig": jedes Symbol bekommt einen gleich breiten Platz (22 von 24 Einheiten) und sitzt darin zentriert
+    const halb=11*12*PT*set.scale/100/24, achse=col==0?set.margin+halb:col==2?W-set.margin-halb:W/2;
+    out.push({...it,x:s.c&&set.mitte?achse-w/2-c:x,y:cy-h/2,w,h,row});
+  });
+  return out;
+}
+function probleme(items,l,set){
+  const [bw,bh]=groesse(l,set);
+  if(items.some(a=>a.x<0||a.y<0||a.x+a.w>bw||a.y+a.h>bh)) return 'Ragt über den Rand';
+  if(items.some((a,i)=>items.some((b,j)=>j>i&&a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h))) return 'Symbole überlappen sich';
+  return '';
+}
+// Packt alle Exemplare Kante an Kante auf A4: 5 nebeneinander, gemeinsame Schnittkanten
+function packe(st){
+  const seiten=[]; let s=null,y=0;
+  for(const r of [2,3]){
+    const alle=st.labels.filter(l=>l.rows==r).flatMap(l=>Array(l.count).fill(l));
+    for(let i=0;i<alle.length;i+=5){
+      const [w,h]=groesse(alle[i],st.set);
+      if(!s||y+h>281.01){s=[];seiten.push(s);y=11;}
+      s.push({y,w,h,ls:alle.slice(i,i+5)}); y+=h;
+    }
+  }
+  return seiten;
+}
+function schnittlinien(reihen){
+  const L=[],x0=10;
+  reihen.forEach((r,i)=>{
+    const xe=x0+r.ls.length*r.w;
+    for(const y of [r.y,r.y+r.h]) L.push([x0-4,y,xe+4,y]);
+    for(let c=0;c<=r.ls.length;c++) L.push([x0+c*r.w,r.y-(i?0:4),x0+c*r.w,r.y+r.h+(i==reihen.length-1?4:0)]);
+  });
+  return L;
+}
+async function machePdf(L,st){
+  const doc=await L.PDFDocument.create(), font=await doc.embedFont(L.StandardFonts.Helvetica), m=1/PT, H=SEITE[1];
+  doc.setTitle('Schalter-Labels'); doc.catalog.getOrCreateViewerPreferences().setPrintScaling(L.PrintScaling.None);
+  const breite=(t,pt)=>font.widthOfTextAtSize(t,pt)*PT, grau=L.rgb(.55,.55,.55), schwarz=L.rgb(0,0,0);
+  for(const reihen of packe(st)){
+    const p=doc.addPage([SEITE[0]*m,H*m]);
+    const linie=(a,b,c,d,f=grau,t=.25)=>p.drawLine({start:{x:a*m,y:(H-b)*m},end:{x:c*m,y:(H-d)*m},thickness:t,color:f});
+    schnittlinien(reihen).forEach(l=>linie(...l));
+    for(const r of reihen) r.ls.forEach((l,i)=>{
+      for(const e of platziere(l,st.set,breite)){
+        const x=(10+i*r.w+e.x)*m;
+        if(e.d) p.drawSvgPath(e.d,{x:x-e.ox*m,y:(H-r.y-e.y+e.oy)*m,scale:e.k*m,color:schwarz,...(e.f?{borderColor:L.rgb(1,1,1),borderWidth:e.f}:{})});
+        else p.drawText(e.t,{x,y:(H-r.y-e.y-e.h)*m,size:e.pt,font,color:schwarz});
+      }
+    });
+    linie(10,290,60,290,schwarz,.5); linie(10,288.5,10,291.5,schwarz,.5); linie(60,288.5,60,291.5,schwarz,.5);
+    p.drawText('50 mm Kontrolle, bei 100 % drucken',{x:63*m,y:(H-291)*m,size:8,font,color:schwarz});
+  }
+  return doc.save();
+}
+/*CORE-END*/
+const $=s=>document.querySelector(s), KEY='schalter-labels-v1', ctx=document.createElement('canvas').getContext('2d');
+const breite=(t,pt)=>{ctx.font='100px Helvetica,Arial';return ctx.measureText(t).width/100*pt*PT;};
+const kopie=o=>JSON.parse(JSON.stringify(o));
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const gueltig=s=>s&&s.set&&Array.isArray(s.labels)&&['scale','strich','margin','dy','cut'].every(k=>Number.isFinite(s.set[k]))&&s.labels.every(l=>HOEHE[l.rows]&&Array.isArray(l.slots)&&l.slots.length==l.rows*3&&Number.isInteger(l.count)&&l.count>=0&&l.count<=500&&typeof l.name=='string'&&l.slots.every(x=>x===null||(x&&(typeof x.c=='string'||typeof x.t=='string')&&(x.s===undefined||Number.isFinite(x.s)))));
+// ältere Stände ergänzen, unbekannte oder kaputte Felder leeren
+const feldOk=x=>x&&(typeof x.c=='string'?Object.hasOwn(DATA.glyphs,x.c):typeof x.t=='string'&&x.t!='');
+const ergaenze=s=>{
+  if(s?.set) s.set={...START.set,...s.set};
+  if(Array.isArray(s?.labels)) for(const l of s.labels) if(Array.isArray(l?.slots)) l.slots=l.slots.map(x=>feldOk(x)?x:null);
+  return s;
+};
+let st; try{st=ergaenze(JSON.parse(localStorage.getItem(KEY)));}catch{} if(!gueltig(st)) st=kopie(START);
+let sel=[0,0], cat=0;
+const slot=()=>st.labels[sel[0]]?.slots[sel[1]];
+const inkSvg=items=>items.map(e=>e.d?`<path class="ink" transform="translate(${e.x-e.ox} ${e.y-e.oy}) scale(${e.k})" stroke="#fff" stroke-width="${e.f}" d="${e.d}"/>`:`<text class="ink" x="${e.x}" y="${e.y+e.h}" font-family="Helvetica,Arial" font-size="${e.pt*PT}">${esc(e.t)}</text>`).join('');
+const SPALTE=['links','Mitte','rechts'];
+function zeichneLabels(){
+  $('#labels').innerHTML=st.labels.map((l,i)=>{
+    const [w,h]=groesse(l,st.set), it=platziere(l,st.set,breite), p=probleme(it,l,st.set), rh=h/l.rows;
+    const xs=[0,w*.36,w*.64,w];
+    const slots=l.slots.map((_,k)=>`<rect class="slot${sel[0]==i&&sel[1]==k?' sel':''}" data-l="${i}" data-s="${k}" tabindex="0" role="button" aria-label="Wippe ${(k/3|0)+1} ${SPALTE[k%3]}" x="${xs[k%3]+.3}" y="${(k/3|0)*rh+.3}" width="${xs[k%3+1]-xs[k%3]-.6}" height="${rh-.6}"/>`).join('');
+    return `<div class="card"><div class="top"><input value="${esc(l.name)}" data-name="${i}" aria-label="Name"></div>
+    <svg viewBox="0 0 ${w} ${h}">${inkSvg(it)}${slots}</svg>
+    <div class="bot"><span class="count"><button data-n="${i},-1" aria-label="Weniger">−</button><input type="number" min="0" max="500" value="${l.count}" data-count="${i}" aria-label="Anzahl"><button data-n="${i},1" aria-label="Mehr">+</button></span>
+    <button data-dup="${i}">Kopieren</button><button data-del="${i}">Löschen</button></div>${p?`<p class="warn">${p}</p>`:''}</div>`;}).join('');
+}
+function zeichneBlatt(){
+  const s=packe(st), n=st.labels.reduce((a,l)=>a+l.count,0);
+  $('#info').textContent=`${n} Label${n==1?'':'s'} auf ${s.length} Blatt A4`; $('#pdf').disabled=!n;
+  $('#sheets').innerHTML=s.slice(0,3).map(r=>`<svg viewBox="0 0 210 297">${schnittlinien(r).map(l=>`<path d="M${l[0]} ${l[1]}L${l[2]} ${l[3]}" stroke="#888" stroke-width=".25"/>`).join('')}${r.map(q=>q.ls.map((l,i)=>`<g transform="translate(${10+i*q.w} ${q.y})">${inkSvg(platziere(l,st.set,breite))}</g>`).join('')).join('')}<path d="M10 290H60M10 288.5V291.5M60 288.5V291.5" stroke="#000" stroke-width=".3"/></svg>`).join('')+(s.length>3?`<p class="hint">… und ${s.length-3} weitere</p>`:'');
+}
+const DEUTSCH=new Map(DATA.cats.flatMap(c=>c[1]));
+function suche(f){
+  const w=f.split(/\s+/), passt=t=>w.every(x=>t.includes(x)), a=[],b=[],c=[];
+  for(const [n,g] of Object.entries(DATA.glyphs)){
+    const de=DEUTSCH.get(n);
+    if(de&&passt(de.toLowerCase())) a.push([n,de]); else if(passt(n.replace(/-/g,' '))||passt(n)) b.push([n,de]); else if(passt(g[5])) c.push([n,de]);
+  }
+  return [...a,...b,...c];
+}
+function zeichneWahl(){
+  const l=st.labels[sel[0]], s=slot();
+  $('#slotname').textContent=l?`${l.name||'Label'}: Wippe ${(sel[1]/3|0)+1} ${SPALTE[sel[1]%3]}`:'Kein Label ausgewählt';
+  const f=$('#suche').value.trim().toLowerCase().replace(/^mdi:/,''), alle=f?suche(f):DATA.cats[cat][1], zeig=alle.slice(0,140);
+  $('#cats').innerHTML=DATA.cats.map((c,i)=>`<button data-cat="${i}" class="${!f&&i==cat?'on':''}">${c[0]}</button>`).join('');
+  $('#syms').innerHTML=zeig.map(([c,de])=>`<button data-c="${c}" class="${s?.c==c?'on':''}" title="${de||c}" aria-label="${de||c}"><svg viewBox="0 0 24 24"><path stroke-width="${duenner(st.set)}" d="${DATA.glyphs[c][4]}"/></svg></button>`).join('');
+  $('#treffer').textContent=f?(alle.length>140?`140 von ${alle.length} Treffern, bitte genauer suchen`:`${alle.length} Treffer`):'';
+  if(document.activeElement!=$('#txt')) $('#txt').value=s?.t||'';
+  $('#txt').disabled=!l; $('#own').disabled=$('#ownReset').disabled=$('#clear').disabled=!s;
+  $('#own').value=s?.s||st.set.scale; $('#ownO').textContent=(s?.s||st.set.scale)+' %';
+}
+const SETS=[['scale','Größe',50,300,5,'%'],['strich','Strichstärke',60,100,5,'%'],['margin','Abstand vom Rand',0,8,.25,'mm'],['dy','Höhe verschieben',-4,4,.25,'mm'],['cut','Label kleiner',0,1.5,.25,'mm']];
+function zeichneSets(){$('#sets').innerHTML=SETS.map(([k,n,a,b,c,u])=>`<label class="row"><span>${n}</span><input type="range" data-set="${k}" min="${a}" max="${b}" step="${c}" value="${st.set[k]}"><output>${String(st.set[k]).replace('.',',')} ${u}</output></label>`).join('')+`<label class="check"><input type="checkbox" id="mitte"${st.set.mitte?' checked':''}> Symbole gleich breit, untereinander mittig</label>`;}
+function neu(wahl=true){localStorage.setItem(KEY,JSON.stringify(st));zeichneLabels();zeichneBlatt();if(wahl)zeichneWahl();}
+function setze(v){const l=st.labels[sel[0]];if(!l)return;const a=l.slots[sel[1]];l.slots[sel[1]]=v&&a?.s?{...v,s:a.s}:v;neu();}
+function lade(name,daten,typ){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([daten],{type:typ}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,.slot'); if(!b) return; const d=b.dataset;
+  if(d.s!==undefined){sel=[+d.l,+d.s];const c=slot()?.c;const hat=x=>x[1].some(y=>y[0]==c);if(c&&!hat(DATA.cats[cat])&&DATA.cats.some(hat))cat=DATA.cats.findIndex(hat);neu();}
+  else if(d.cat) {cat=+d.cat;$('#suche').value='';zeichneWahl();}
+  else if(d.c) setze({c:d.c});
+  else if(d.n){const [i,n]=d.n.split(',').map(Number);st.labels[i].count=Math.min(500,Math.max(0,st.labels[i].count+n));neu();}
+  else if(d.dup){const i=+d.dup,k=kopie(st.labels[i]);k.name+=' Kopie';st.labels.splice(i+1,0,k);sel=[i+1,0];neu();}
+  else if(d.del){st.labels.splice(+d.del,1);sel=[Math.max(0,Math.min(sel[0]-(+d.del<sel[0]?1:0),st.labels.length-1)),0];neu();}
+  else if(d.add){st.labels.push({name:'Label '+(st.labels.length+1),count:1,rows:+d.add,slots:Array(d.add*3).fill(null)});sel=[st.labels.length-1,0];neu();}
+});
+document.addEventListener('keydown',e=>{
+  if(!e.target.classList?.contains('slot')) return;
+  if(e.key=='Enter'||e.key==' '){e.preventDefault();const {l,s}=e.target.dataset;e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));document.querySelector(`.slot[data-l="${l}"][data-s="${s}"]`)?.focus();}
+});
+document.addEventListener('input',e=>{
+  const d=e.target.dataset;
+  if(d.name){st.labels[d.name].name=e.target.value;localStorage.setItem(KEY,JSON.stringify(st));zeichneWahl();}
+  if(e.target.id=='mitte'){st.set.mitte=e.target.checked;neu();}
+  if(d.set){const x=SETS.find(q=>q[0]==d.set);st.set[d.set]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value.replace('.',',')+' '+x[5];neu();}
+});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.count){st.labels[d.count].count=Math.min(500,Math.max(0,parseInt(e.target.value)||0));neu();}});
+$('#suche').oninput=zeichneWahl;
+$('#txt').oninput=e=>setze(e.target.value?{t:e.target.value}:null);
+$('#own').oninput=e=>{slot().s=+e.target.value;neu();};
+$('#ownReset').onclick=()=>{delete slot().s;neu();};
+$('#clear').onclick=()=>setze(null);
+$('#save').onclick=()=>lade('schalter-labels.json',JSON.stringify(st,null,1),'application/json');
+$('#load').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{try{const s=ergaenze(JSON.parse(await e.target.files[0].text()));if(!gueltig(s))throw 0;st=s;sel=[0,0];zeichneSets();neu();}catch{$('#info').textContent='Diese Datei ist keine Schalter-Labels-Sicherung.';}e.target.value='';};
+$('#pdf').onclick=async()=>{try{lade('schalter-labels.pdf',await machePdf(PDFLib,st),'application/pdf');}catch(x){$('#info').textContent='PDF ging nicht: '+(/encode/.test(x.message)?'Ein Text enthält ein Sonderzeichen, das nicht druckbar ist.':x.message);}};
+zeichneSets();neu();
+</script></body></html>
